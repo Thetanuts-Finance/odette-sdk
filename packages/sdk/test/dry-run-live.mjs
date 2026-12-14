@@ -3,7 +3,8 @@
 // Reads the live feed and Base (eth_call only). Never signs or sends.
 // RPC: ODETTE_RPC_URL, default https://mainnet.base.org.
 // The public RPC allows 25 requests per second. A rate-limited request is
-// retried with backoff (at most RETRY_ATTEMPTS sends). A revert is never retried.
+// retried with backoff (at most RETRY_ATTEMPTS sends). Only JSON-RPC error code
+// -32007 is retried, so a revert is never retried. ethers retries HTTP 429 itself.
 
 import assert from 'node:assert/strict';
 import { Interface, JsonRpcProvider, Wallet } from 'ethers';
@@ -28,15 +29,9 @@ const RETRY_BASE_MS = 500;
 const PRODUCT_PAUSE_MS = 1000;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// -32007 is the public RPC's "25/second request limit reached".
-function isRateLimit(e) {
-  if (!e) return false;
-  if (e.code === -32007 || e.code === 429 || e.status === 429) return true;
-  if (e.error && isRateLimit(e.error)) return true;
-  if (e.info?.error && isRateLimit(e.info.error)) return true;
-  if (e.info?.responseStatus?.startsWith?.('429')) return true;
-  return /rate limit|request limit|too many requests/i.test(String(e.message ?? ''));
-}
+// -32007 is the public RPC's "25/second request limit reached". Match the code
+// only: a revert reason can contain any text.
+const isRateLimit = (e) => e?.code === -32007;
 
 // Sends again only the requests that came back rate-limited. Other results
 // (a revert included) go back to ethers unchanged.
@@ -46,14 +41,7 @@ class RetryingProvider extends JsonRpcProvider {
     const done = new Map();
     let pending = requests;
     for (let attempt = 1; ; attempt += 1) {
-      let results;
-      try {
-        results = await super._send(pending.length === 1 && !Array.isArray(payload) ? pending[0] : pending);
-      } catch (error) {
-        if (!isRateLimit(error) || attempt >= RETRY_ATTEMPTS) throw error;
-        await sleep(RETRY_BASE_MS * 2 ** (attempt - 1));
-        continue;
-      }
+      const results = await super._send(pending.length === 1 && !Array.isArray(payload) ? pending[0] : pending);
       let limited = false;
       for (const r of results) {
         if (r.error && isRateLimit(r.error)) limited = true;
@@ -70,16 +58,16 @@ class RetryingProvider extends JsonRpcProvider {
 }
 
 // The smallest fill can cost more than 1 USDC (a whole percent of the batch).
-// Test with max(1 USDC, smallest fill rounded up to the cent). previewFillOrder
-// accepts a premium up to the amount + BUDGET_TOLERANCE_USDC, so the smallest
-// fill always fits this amount.
+// Test with max(1 USDC, the first whole cent above the smallest fill's cost).
+// The cost is floored, so an amount exactly equal to it can size below the
+// minimum; the first cent strictly above it cannot.
 const ONE_USDC = 1_000000n;
 const CENT = 10_000n;
 function testAmount(o) {
   const min = minContracts(o);
   if (min === null) return ONE_USDC;
   const cost = premiumForContracts(o, min);
-  const cents = ((cost + CENT - 1n) / CENT) * CENT;
+  const cents = (cost / CENT + 1n) * CENT;
   return cents > ONE_USDC ? cents : ONE_USDC;
 }
 const usdc = (n) => `${n / 1_000000n}.${(n % 1_000000n).toString().padStart(6, '0')}`;
