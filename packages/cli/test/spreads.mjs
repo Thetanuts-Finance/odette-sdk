@@ -5,7 +5,7 @@
 // Network is stubbed; nothing is sent.
 
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Interface, Wallet } from 'ethers';
 import { runCli, tempDir } from './helpers/run-cli.mjs';
@@ -216,6 +216,41 @@ check('--order-index is consistent with the orders list, spreads included', () =
   const p = json(['preview', '--order-index', String(cs.index)]);
   assert.equal(p.product, 'CALL_SPREAD');
   assert.deepEqual(p.strikes.map(String), cs.strikes.split(','));
+});
+
+check('SOL and BNB spreads: listed, previewed and encoded with ODETTE_REFERRER', () => {
+  // The live orders of 2026-12-30, moved back 64 whole days to the stub's clock.
+  const feed = JSON.parse(readFileSync(new URL('../../sdk/test/fixtures/sol-bnb-spreads.json', import.meta.url), 'utf8'));
+  for (const e of feed.data.orders) {
+    e.order.expiry -= 64 * 86400;
+    e.order.orderExpiryTimestamp = 1793085599 + 600;
+  }
+  const STUB_FEED_FILE = join(dir, 'sol-bnb.json');
+  writeFileSync(STUB_FEED_FILE, JSON.stringify(feed));
+  const rows = json(['orders', 'spread'], { STUB_FEED_FILE });
+  assert.equal(rows.length, feed.data.orders.length);
+  assert.deepEqual([...new Set(rows.map((r) => r.underlying))].sort(), ['BNB', 'SOL']);
+  assert.ok(json(['orders', 'spread', '--underlying', 'sol'], { STUB_FEED_FILE }).every((r) => r.underlying === 'SOL'));
+
+  const hand = new Interface([
+    'function fillOrder((address maker,uint256 orderExpiryTimestamp,address collateral,bool isCall,address priceFeed,address implementation,bool isLong,uint256 maxCollateralUsable,uint256[] strikes,uint256 expiry,uint256 price,uint256 numContracts,bytes extraOptionData) order, bytes signature, address referrer) returns (address)',
+  ]);
+  // Sizes for 5 USDC worked out apart from the SDK: 5 / price, to the nearest unit.
+  for (const [market, type, strikes, label, contracts, payout] of [
+    ['SOL', 'CALL_SPREAD', '60,61', /^Above 61 from 60/, 7_183671n, 7_183671n],
+    ['BNB', 'PUT_SPREAD', '465,460', /^Below 460 from 465/, 1_473380n, 7_366900n],
+  ]) {
+    const sel = ['--underlying', market, '--type', type, '--strikes', strikes, '--expiry', EXP, '--collateral', '5'];
+    const p = json(['preview', ...sel], { STUB_FEED_FILE });
+    assert.match(p.label, label);
+    assert.equal(BigInt(p.numContracts), contracts);
+    assert.equal(BigInt(p.maxPayout), payout);
+    const j = json(['--dry-run', 'fill', ...sel], { STUB_FEED_FILE, ODETTE_PRIVATE_KEY: key });
+    const args = hand.decodeFunctionData('fillOrder', j.fill.data);
+    assert.equal(args.referrer, ODETTE);
+    assert.equal(args.order.numContracts, contracts);
+    assert.deepEqual(args.order.strikes.map(String), strikes.split(',').map((x) => `${x}00000000`));
+  }
 });
 
 console.log(`# spreads: ${passed} passed`);
