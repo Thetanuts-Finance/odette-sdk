@@ -78,10 +78,17 @@ check('enableSpreads: false hides both spreads', () => {
   assert.equal(rejectReason(putSpread, { enableSpreads: false }), 'unsupported-implementation');
 });
 
-check('spreads on a non BTC/ETH market are refused even when enabled', () => {
-  const sol = clone(callSpread);
-  sol.order.priceFeed = '0x975043adBb80fc32276CbF9Bbcfd4A601a12462D';
-  assert.equal(rejectReason(sol, { enableSpreads: true }), 'unknown-market');
+check('spreads on SOL and BNB are accepted; on XRP they are refused even when enabled', () => {
+  for (const spread of [callSpread, putSpread]) {
+    const on = (priceFeed) => {
+      const moved = clone(spread);
+      moved.order.priceFeed = priceFeed;
+      return rejectReason(moved, { enableSpreads: true });
+    };
+    assert.equal(on('0x975043adBb80fc32276CbF9Bbcfd4A601a12462D'), 'accepted'); // SOL
+    assert.equal(on('0x4b7836916781CAAfbb7Bd1E5FDd20ED544B453b1'), 'accepted'); // BNB
+    assert.equal(on('0x9f0C1dD78C4CBdF5b9cf923a549A201EdC676D34'), 'unknown-market'); // XRP
+  }
 });
 
 check('spread strikes must be ordered for their side', () => {

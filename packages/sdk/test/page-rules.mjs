@@ -58,10 +58,10 @@ check('the reason the SDK gives matches the page rule that hid the order', () =>
       continue;
     }
     if (e._page.why === 'not-a-listed-product') {
-      // A spread on BNB or SOL fails the page's BTC/ETH rule (isSpreadOrder);
-      // a fly or condor fails the implementation rule.
-      const isSpread = SPREAD_IMPLS.has(e.order.implementation.toLowerCase());
-      assert.equal(verdict(e.raw), isSpread ? 'unknown-market' : 'unsupported-implementation', e._case);
+      // Only flies and condors are left here: the recorded spreads are all on
+      // markets the page's isSpreadOrder allows (BTC, ETH, SOL, BNB).
+      assert.ok(!SPREAD_IMPLS.has(e.order.implementation.toLowerCase()), e._case);
+      assert.equal(verdict(e.raw), 'unsupported-implementation', e._case);
       continue;
     }
     assert.equal(verdict(e.raw), expect[e._page.why], e._case);
@@ -85,12 +85,16 @@ check('BTC and ETH spreads inside 3 days are shown; the same spreads at 76 h are
   }
 });
 
-check('a spread on BNB or SOL is not listed, by the SDK or the page', () => {
+check('a spread on BNB or SOL inside 3 days is listed, by the SDK and the page', () => {
   for (const sym of ['BNB', 'SOL']) {
     const [e] = byCase(`spread-on-${sym}`);
     assert.ok(e, `fixture has a ${sym} spread`);
-    assert.equal(e._page.shown, false);
-    assert.equal(verdict(e.raw), 'unknown-market');
+    assert.ok(Number(e.order.expiry) - NOW < 73 * 3600);
+    assert.equal(e._page.shown, true);
+    assert.equal(verdict(e.raw), 'shown');
+    const late = structuredClone(e.raw);
+    late.order.expiry = e.raw.order.expiry + (typeof e.raw.order.expiry === 'bigint' ? 172800n : 172800); // 76.5 h
+    assert.equal(verdict(late), 'expiry-out-of-range');
   }
 });
 
