@@ -90,6 +90,7 @@ async function checkOdette() {
   let cfg;
   try {
     cfg = await get(`${ODETTE}/config.js`);
+    if (cfg.trim() === '') throw new Error('empty body');
   } catch (e) {
     record('odette.fi', 'config.js', false, `unreadable: ${e.message}`);
     cfg = null;
@@ -106,10 +107,9 @@ async function checkOdette() {
       const theirs = constant(cfg, name);
       record('odette.fi', name, same(theirs, ours), `${theirs ?? 'not found'} vs ${ours}`);
     }
-    // Spreads are hidden in the SDK; still flag a changed address.
     for (const [name, ours] of [['CALL_SPREAD_IMPLEMENTATION', IMPLEMENTATIONS.CALL_SPREAD], ['PUT_SPREAD_IMPLEMENTATION', IMPLEMENTATIONS.PUT_SPREAD]]) {
       const theirs = constant(cfg, name);
-      record('odette.fi', name, theirs === undefined || same(theirs, ours), theirs === undefined ? 'not in production (hidden here too)' : `${theirs} vs ${ours}`);
+      record('odette.fi', name, same(theirs, ours), `${theirs ?? 'not found'} vs ${ours}`);
     }
     const minUsd = Number(constant(cfg, 'MIN_PREMIUM_USD'));
     record('odette.fi', 'MIN_PREMIUM_USD', minUsd * 1e6 === Number(MIN_PREMIUM_USDC), `${minUsd} USD vs ${Number(MIN_PREMIUM_USDC) / 1e6} USDC`);
@@ -136,11 +136,14 @@ async function checkOdette() {
     }
 
     // isSpreadOrder's market list. publish.yml runs this check, so npm cannot
-    // offer a spread market that production does not show yet.
+    // offer a spread market that production does not show yet. Comments are
+    // dropped first. The function must test the market once, against one list:
+    // any other shape is a FAIL, so a person looks at it.
     const at = cfg.indexOf('function isSpreadOrder(');
-    const body = at >= 0 ? cfg.slice(at, cfg.indexOf('\n}', at)) : '';
-    const list = /\[([^\]]*)\]\.includes\(CONFIG\.getUnderlyingAsset\(/.exec(body)?.[1];
-    const theirSpreads = [...(list ?? '').matchAll(/['"]([A-Z]+)['"]/g)].map((m) => m[1]).sort().join(',');
+    const body = at >= 0 ? cfg.slice(at, cfg.indexOf('\n}', at)).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '') : '';
+    const oneTest = (body.match(/getUnderlyingAsset/g) ?? []).length === 1;
+    const list = oneTest ? /!\s*\[([^\]]*)\]\s*\.includes\(\s*CONFIG\s*\.getUnderlyingAsset\(/.exec(body)?.[1] : undefined;
+    const theirSpreads = [...(list ?? '').matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]).sort().join(',');
     const ourSpreads = [...SPREAD_MARKETS].sort().join(',');
     record('odette.fi', 'spread markets', theirSpreads === ourSpreads, `[${list === undefined ? 'not found' : theirSpreads}] vs [${ourSpreads}]`);
   }
@@ -168,7 +171,7 @@ async function checkOdette() {
 // ----------------------------------------------------------------- chain
 async function checkChain() {
   const provider = new JsonRpcProvider(RPC, 8453, { staticNetwork: true });
-  const targets = [['OptionBook r12', OPTION_BOOK_R12], ...['PUT', 'LINEAR_CALL', 'RANGER'].map((k) => [k, IMPLEMENTATIONS[k]])];
+  const targets = [['OptionBook r12', OPTION_BOOK_R12], ...Object.keys(IMPLEMENTATIONS).map((k) => [k, IMPLEMENTATIONS[k]])];
   for (const [label, address] of targets) {
     try {
       const code = await provider.getCode(getAddress(address));
