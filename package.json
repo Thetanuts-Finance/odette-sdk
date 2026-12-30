@@ -1,6 +1,6 @@
 {
   "name": "odette-sdk-monorepo",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "description": "Odette SDK and CLI. Trade Odette orders on Base from code or a terminal.",
   "license": "MIT",
