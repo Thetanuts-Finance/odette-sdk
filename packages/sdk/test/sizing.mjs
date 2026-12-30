@@ -179,6 +179,22 @@ check('minimum: a spread is the smallest valid size that costs 0.50 USDC', () =>
   assert.equal(premiumForContracts(o, 1_666668n), 500000n);
 });
 
+check('0.50 USDC buys a spread minimum only when it costs at most 0.01 USDC more', () => {
+  // width $1234.5677 -> gcd(123_456_770_000, 1e8) = 10_000 -> step 10_000. price $4.99999999:
+  // 0.50 / 4.99999999 = 0.1000000002 -> up to a unit, 100_001 -> up to the step, 110_000, which
+  // costs 0.549999 USDC. 0.50 rounds to nearest at 100_000, and the raise would cost 0.05 more.
+  const far = order('CALL_SPREAD', [100_000_000000n, 223_456_770000n], { price: 499_999999n, maxCollateralUsable: 5000_000000n });
+  assert.equal(minContracts(far), 110_000n);
+  assert.equal(premiumForContracts(far, 110_000n), 549_999n);
+  assert.equal(contractsForUsdc(far, 500000n), 0n);
+  // price $0.69602294: 0.718367.7.. rounds up to 718_368, nearest is 718_367: raised to the minimum.
+  const o = order('CALL_SPREAD', [6000_000000n, 6100_000000n], { price: 69_602294n, maxCollateralUsable: 5000_000000n });
+  assert.equal(contractsForUsdc(o, 500000n), minContracts(o));
+  assert.equal(contractsForUsdc(o, 499999n), 0n); // a budget under 0.50 USDC is never raised
+  // A PUT keeps its own rule: its minimum is a whole percent of the batch.
+  assert.equal(contractsForUsdc(order('PUT', [195_000000n], { price: 10_000000n }), 510000n), 0n);
+});
+
 check('a strike under 1 USD: above the page cap the size rounds down, not up', () => {
   // PUT $0.07 -> step 100. 10,000 USDC batch: 142,857.142857 contracts; 99.99% = 142,842.857143 -> 142_842_857_143.
   // The page's cap is maxCollateralUsable (10_000_000_000), so it rounds DOWN to the step.

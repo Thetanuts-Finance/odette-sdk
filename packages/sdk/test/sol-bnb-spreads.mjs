@@ -129,6 +129,19 @@ await check('spending cap: no budget from 0.50 to 100 USDC is overshot by more t
   }
 });
 
+await check('0.50 USDC buys the minimum of every live spread, for at most 0.01 USDC more', () => {
+  let raised = 0;
+  for (const o of orders) {
+    const { min } = quantum(o);
+    const nearest = (2n * 500000n * 100000000n + o.order.price) / (2n * o.order.price);
+    if (nearest < min) raised += 1;
+    const p = client.optionBook.previewFillOrder(o, 500_000n);
+    assert.equal(p.numContracts, min, keyOf(o));
+    assert.ok(p.totalCollateral >= 500_000n && p.totalCollateral <= 510_000n, keyOf(o));
+  }
+  assert.ok(raised >= 3, 'probe: some orders must need the raise, or this proves nothing');
+});
+
 await check('under 0.50 USDC is refused', () => {
   for (const o of orders) assert.equal(contractsForUsdc(o, 490_000n), 0n, keyOf(o));
 });

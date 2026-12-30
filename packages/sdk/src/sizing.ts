@@ -232,7 +232,10 @@ export function premiumForContracts(order: OdetteOrder, numContracts: bigint): b
  *
  * Returns 0n when the budget does not reach the minimum. The page raises such an
  * amount to its minimum and says so. The SDK does not spend more than the caller
- * named: the caller gets the refusal and the minimum.
+ * named: the caller gets the refusal and the minimum. One exception: a spread's
+ * minimum is 0.50 USDC rounded up to a valid size, and 0.50 rounded to nearest can
+ * fall one step below it. An amount of 0.50 USDC or more then buys the minimum,
+ * when that costs at most the amount + BUDGET_TOLERANCE_USDC.
  */
 export function contractsForUsdc(order: OdetteOrder, usdcAmount: bigint): bigint {
   if (usdcAmount < 0n) throw new RangeError(`USDC amount must not be negative. Got ${usdcAmount}.`);
@@ -242,7 +245,11 @@ export function contractsForUsdc(order: OdetteOrder, usdcAmount: bigint): bigint
   const raw = nearest(usdcAmount * PRICE_SCALE, order.order.price);
   if (raw >= max) return max;
   const size = toValidSize(order, raw);
-  if (size < min) return 0n;
+  if (size < min) {
+    const isSpread = order.product === 'CALL_SPREAD' || order.product === 'PUT_SPREAD';
+    const reaches = usdcAmount >= MIN_PREMIUM_USDC && premiumForContracts(order, min) <= usdcAmount + BUDGET_TOLERANCE_USDC;
+    return isSpread && reaches ? min : 0n;
+  }
   return size > max ? max : size;
 }
 
