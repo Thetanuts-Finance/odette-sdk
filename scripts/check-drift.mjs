@@ -137,12 +137,16 @@ async function checkOdette() {
 
     // isSpreadOrder's market list. publish.yml runs this check, so npm cannot
     // offer a spread market that production does not show yet. Comments are
-    // dropped first. The function must test the market once, against one list:
-    // any other shape is a FAIL, so a person looks at it.
-    const at = cfg.indexOf('function isSpreadOrder(');
-    const body = at >= 0 ? cfg.slice(at, cfg.indexOf('\n}', at)).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '') : '';
+    // dropped from the whole file first. There must be one isSpreadOrder, never
+    // reassigned, whose only market test is one plain list. Any other shape is a
+    // FAIL, so a person looks at it.
+    const code = cfg.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    const oneRule = (code.match(/function\s+isSpreadOrder\b/g) ?? []).length === 1 && !/\bisSpreadOrder\s*=(?!=)/.test(code);
+    const at = code.indexOf('function isSpreadOrder(');
+    const body = oneRule && at >= 0 ? code.slice(at, code.indexOf('\n}', at)) : '';
     const oneTest = (body.match(/getUnderlyingAsset/g) ?? []).length === 1;
-    const list = oneTest ? /!\s*\[([^\]]*)\]\s*\.includes\(\s*CONFIG\s*\.getUnderlyingAsset\(/.exec(body)?.[1] : undefined;
+    const rule = /if\s*\(\s*!\s*\[([^\]]*)\]\s*\.includes\(\s*CONFIG\.getUnderlyingAsset\(\s*order\.priceFeed\s*\)\s*\)\s*\)\s*return false;/;
+    const list = oneTest ? rule.exec(body)?.[1] : undefined;
     const theirSpreads = [...(list ?? '').matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]).sort().join(',');
     const ourSpreads = [...SPREAD_MARKETS].sort().join(',');
     record('odette.fi', 'spread markets', theirSpreads === ourSpreads, `[${list === undefined ? 'not found' : theirSpreads}] vs [${ourSpreads}]`);
