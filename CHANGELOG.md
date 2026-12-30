@@ -13,7 +13,17 @@ Both packages share one version.
 
 ### Changed
 
+- SDK: an order that costs as much as it can ever pay, or more, is refused. It cannot make a
+  profit. `previewFillOrder` and `encodeFillOrder` throw `INVALID_ORDER`; `checkFill` fails check 8
+  and `fillOrder` throws `CHECK_FAILED`. This applies to every product. It does not judge whether a lower price is fair. The CLI refuses it before any approval.
+- SDK: 0.50 USDC, the stated minimum for a spread, now buys the smallest size when that costs at
+  most 0.01 USDC more. Before, some spreads refused it.
 - CLI: the `--underlying` help and the "Pick an order" hint no longer say ETH or BTC only.
+
+### Fixed
+
+- CLI: the preview command that `odette check` suggests for a spread or a RANGER now runs.
+  Before, it passed `--type CALL` or `--type PUT` and exited 2.
 
 ## 0.2.1 — 2026-11-27
 
