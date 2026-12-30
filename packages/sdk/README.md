@@ -12,7 +12,7 @@ handles the order format, sizing and units, safety checks and approvals.
 It is fixed; no option changes it.
 
 Products: PUT, CALL (LINEAR_CALL), RANGER, CALL_SPREAD and PUT_SPREAD, paid in USDC: the
-same list the Odette app shows. Spreads trade on BTC and ETH. The SDK only **buys**.
+same list the Odette app shows. Spreads trade on BTC, ETH, SOL and BNB. The SDK only **buys**.
 Odette options are cash-settled in USDC at expiry.
 
 ## Install

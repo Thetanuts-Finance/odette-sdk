@@ -3,6 +3,18 @@
 All notable changes to `@odette-fi/sdk` and `@odette-fi/cli`.
 Both packages share one version.
 
+## 0.3.0 — unreleased
+
+### Added
+
+- SDK and CLI: CALL_SPREAD and PUT_SPREAD orders on SOL and BNB are listed, previewed and
+  filled, as in the Odette app. Before, they were refused with `unknown-market`. Spreads trade
+  on BTC, ETH, SOL and BNB only (`SPREAD_MARKETS`). `enableSpreads: false` still hides all spreads.
+
+### Changed
+
+- CLI: the `--underlying` help and the "Pick an order" hint no longer say ETH or BTC only.
+
 ## 0.2.1 — 2026-11-27
 
 ### Security
