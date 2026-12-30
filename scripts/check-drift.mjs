@@ -8,7 +8,8 @@
 //      must equal our copies byte for byte (after our 4-line header). The Base
 //      OptionBook and USDC addresses in src/chains/index.ts must equal ours.
 //   2. Odette production (https://odette.fi): config.js constants (OptionBook,
-//      referrer, minimum premium, implementations, markets, market days) and
+//      referrer, minimum premium, implementations, markets, market days, spread
+//      markets) and
 //      the fillOrder / OrderFilled selectors in abis.js must equal ours.
 //   3. Base: the OptionBook and each enabled implementation have bytecode.
 //
@@ -31,6 +32,7 @@ import {
   IMPLEMENTATIONS,
   MARKETS,
   MARKET_DAYS,
+  SPREAD_MARKETS,
   MIN_PREMIUM_USDC,
 } from '@odette-fi/sdk';
 
@@ -132,6 +134,15 @@ async function checkOdette() {
       const o = [...(MARKET_DAYS[s] ?? [])].sort().join(',');
       record('odette.fi', `market days ${s}`, t === o, `[${t}] vs [${o}]`);
     }
+
+    // isSpreadOrder's market list. publish.yml runs this check, so npm cannot
+    // offer a spread market that production does not show yet.
+    const at = cfg.indexOf('function isSpreadOrder(');
+    const body = at >= 0 ? cfg.slice(at, cfg.indexOf('\n}', at)) : '';
+    const list = /\[([^\]]*)\]\.includes\(CONFIG\.getUnderlyingAsset\(/.exec(body)?.[1];
+    const theirSpreads = [...(list ?? '').matchAll(/['"]([A-Z]+)['"]/g)].map((m) => m[1]).sort().join(',');
+    const ourSpreads = [...SPREAD_MARKETS].sort().join(',');
+    record('odette.fi', 'spread markets', theirSpreads === ourSpreads, `[${list === undefined ? 'not found' : theirSpreads}] vs [${ourSpreads}]`);
   }
 
   try {
