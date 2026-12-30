@@ -184,6 +184,23 @@ check('check --type CALL --strike 81000 reports the call spread as a structure m
   assert.deepEqual(m.strikes, [80000, 81000]);
 });
 
+check('check: the command it suggests for a structure runs, for CALL_SPREAD, PUT_SPREAD and RANGER', () => {
+  const seen = new Set();
+  for (const [type, strike] of [['CALL', '81000'], ['PUT', '77000'], ['CALL', '79000'], ['PUT', '79000']]) {
+    const c = json(['check', '--underlying', 'BTC', '--type', type, '--strike', strike, '--expiry', EXP, '--direction', 'buy']);
+    for (const m of c.structureMatches) {
+      assert.equal(m.nextStepIsCommand, true);
+      const args = m.nextStep.replace('<amount>', '5').split(' ');
+      assert.equal(args.shift(), 'odette');
+      const p = json(args);
+      assert.equal(p.product, m.structure);
+      assert.deepEqual(p.strikes.map((s) => Number(s) / 1e8), m.strikes);
+      seen.add(p.product);
+    }
+  }
+  assert.deepEqual([...seen].sort(), ['CALL_SPREAD', 'PUT_SPREAD', 'RANGER']);
+});
+
 check('fill --dry-run of a spread: the real encoder puts the spread implementation, both strikes and ODETTE_REFERRER in calldata', () => {
   const hand = new Interface([
     'function fillOrder((address maker,uint256 orderExpiryTimestamp,address collateral,bool isCall,address priceFeed,address implementation,bool isLong,uint256 maxCollateralUsable,uint256[] strikes,uint256 expiry,uint256 price,uint256 numContracts,bytes extraOptionData) order, bytes signature, address referrer) returns (address)',
