@@ -133,6 +133,33 @@ await check('under 0.50 USDC is refused', () => {
   for (const o of orders) assert.equal(contractsForUsdc(o, 490_000n), 0n, keyOf(o));
 });
 
+await check('a spread that costs its width or more is refused before signing; one unit less is accepted', async () => {
+  for (const o of orders) {
+    const [a, b] = o.rawApiData.strikes.map(BigInt);
+    const width = a > b ? a - b : b - a;
+    const priced = async (price) => {
+      const body = { ...fx, data: { orders: [structuredClone(fx.data.orders.find((e) => String(e.order.price) === String(o.order.price)))] } };
+      body.data.orders[0].order.price = String(price);
+      const c = new OdetteClient({ provider: chain.provider, signer, fetch: async () => ({ ok: true, status: 200, json: async () => body }) });
+      const [bad] = await c.api.fetchOrders(NOW);
+      assert.ok(bad, 'probe order passes the whitelist');
+      return [c, bad];
+    };
+    for (const price of [width, width * 5n]) {
+      const [c, bad] = await priced(price);
+      signer.sent.length = 0;
+      for (const amount of [5_000000n, undefined]) {
+        assert.throws(() => c.optionBook.previewFillOrder(bad, amount), (e) => e.code === 'INVALID_ORDER' && /cannot make a profit/.test(e.message));
+        assert.throws(() => c.optionBook.encodeFillOrder(bad, amount), /cannot make a profit/);
+      }
+      await assert.rejects(c.optionBook.fillOrder(bad, 5_000000n), /cannot make a profit/);
+      assert.equal(signer.sent.length, 0);
+    }
+    const [c, ok] = await priced(width - 1n);
+    assert.ok(c.optionBook.previewFillOrder(ok, 5_000000n).numContracts > 0n);
+  }
+});
+
 // The r12 fillOrder signature written out by hand, not the SDK's ABI.
 const HAND = new Interface([
   'function fillOrder((address maker,uint256 orderExpiryTimestamp,address collateral,bool isCall,address priceFeed,address implementation,bool isLong,uint256 maxCollateralUsable,uint256[] strikes,uint256 expiry,uint256 price,uint256 numContracts,bytes extraOptionData) order, bytes signature, address referrer) returns (address)',

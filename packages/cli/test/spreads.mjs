@@ -253,4 +253,23 @@ check('SOL and BNB spreads: listed, previewed and encoded with ODETTE_REFERRER',
   }
 });
 
+check('fill --yes refuses a spread that costs more than it can pay, before any approval or send', () => {
+  const feed = JSON.parse(readFileSync(new URL('../../sdk/test/fixtures/sol-bnb-spreads.json', import.meta.url), 'utf8'));
+  const [e] = feed.data.orders.filter((x) => x.order.strikes[0] === 6000000000);
+  e.order.expiry = Number(EXP);
+  e.order.orderExpiryTimestamp = 1793085599 + 600;
+  e.order.price = '500000000'; // 5 USD for a 1 USD width
+  feed.data.orders = [e];
+  const STUB_FEED_FILE = join(dir, 'overpriced.json');
+  writeFileSync(STUB_FEED_FILE, JSON.stringify(feed));
+  const STUB_SENT_FILE = join(dir, 'overpriced-sent.json');
+  const r = runCli([...noCfg, '--yes', 'fill', '--underlying', 'SOL', '--type', 'CALL_SPREAD', '--strikes', '60,61', '--expiry', EXP, '--collateral', '5'],
+    { env: { ODETTE_PRIVATE_KEY: key, STUB_FEED_FILE, STUB_SENT_FILE, STUB_TAKER_ALLOWANCE: '1000000000' } });
+  assert.notEqual(r.code, 0);
+  assert.match(r.stderr, /cannot make a profit/);
+  assert.doesNotMatch(r.stdout + r.stderr, /Approv/);
+  assert.equal(existsSync(STUB_SENT_FILE), false);
+  assert.equal(runCli([...noCfg, 'orders', 'spread'], { env: { STUB_FEED_FILE } }).code, 0); // the list still works
+});
+
 console.log(`# spreads: ${passed} passed`);
