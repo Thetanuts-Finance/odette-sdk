@@ -3,7 +3,7 @@
 All notable changes to `@odette-fi/sdk` and `@odette-fi/cli`.
 Both packages share one version.
 
-## 0.3.0 — unreleased
+## 0.3.0 — 2027-01-01
 
 ### Added
 
