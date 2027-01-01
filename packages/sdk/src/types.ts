@@ -92,7 +92,7 @@ export interface Order {
 export interface OdetteRawOrderData {
   /** Collateral token address */
   collateral: string;
-  /** Price feed address (BTC or ETH) */
+  /** Price feed address (one of MARKETS) */
   priceFeed: string;
   /** Implementation address (determines product type) */
   implementation: string;

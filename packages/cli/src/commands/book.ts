@@ -599,7 +599,7 @@ function resolveOrderBySelector(
   if (!hasIndex && !hasSelectorBits) {
     const err = new Error(
       'Pick an order: pass either --order-index <n>, or the selector group ' +
-        '(--underlying <ETH|BTC> --type <PUT|CALL|RANGER|CALL_SPREAD|PUT_SPREAD> --strike <usd> --expiry <unix-seconds>). ' +
+        '(--underlying <asset> --type <PUT|CALL|RANGER|CALL_SPREAD|PUT_SPREAD> --strike <usd> --expiry <unix-seconds>). ' +
         'The selector group is preferred — --order-index is volatile across calls.'
     );
     (err as { exitCode?: number }).exitCode = 2;
@@ -777,7 +777,7 @@ function registerCheck(grp: Command): void {
       'Pre-trade liquidity check: scan the Odette book for a matching strike/expiry/type ' +
         '(including strikes that sit on a structure leg)'
     )
-    .requiredOption('--underlying <asset>', 'underlying asset (e.g. ETH, BTC, SOL)')
+    .requiredOption('--underlying <asset>', 'underlying asset (e.g. ETH, BTC, SOL, BNB)')
     .requiredOption('--type <type>', 'option type (PUT|CALL)')
     .requiredOption('--strike <price>', 'target strike price in USD')
     .requiredOption('--expiry <ts>', 'expiry unix timestamp')
@@ -871,7 +871,7 @@ function registerReads(grp: Command): void {
     .command('orders')
     .allowExcessArguments(false)
     .description('List Odette orders you can buy now (PUT, LINEAR_CALL, RANGER, CALL_SPREAD, PUT_SPREAD on USDC)')
-    .option('--underlying <asset>', 'filter by underlying (e.g. ETH, BTC)')
+    .option('--underlying <asset>', 'filter by underlying (e.g. ETH, BTC, SOL, BNB)')
     .argument('[product]', `list one product: SPREAD (both spreads), ${TYPE_HELP}`)
     .option('--type <type>', `filter by product: SPREAD (both spreads), ${TYPE_HELP}`)
     .option('--min-expiry <ts>', 'filter by minimum expiry timestamp (unix seconds)')
@@ -962,7 +962,7 @@ function registerReads(grp: Command): void {
     .command('preview')
     .description('Preview a fill against an order without sending a transaction')
     .option('--order-index <n>', 'index into the live orders array (legacy — prefer the selector flags below)')
-    .option('--underlying <asset>', 'ETH or BTC (use with --type/--strike/--expiry instead of --order-index)')
+    .option('--underlying <asset>', 'underlying asset, e.g. ETH, BTC, SOL, BNB (use with --type/--strike/--expiry instead of --order-index)')
     .option('--type <type>', `${TYPE_HELP} (use with --underlying/--strike(s)/--expiry)`)
     .option('--strike <usd>', 'single strike in USD (PUT or CALL)')
     .option('--strikes <csv>', 'comma-separated strikes in USD (spread: strike,cap; RANGER: 4 values)')
@@ -1014,7 +1014,7 @@ function registerReads(grp: Command): void {
     .command('max-contracts')
     .description('Compute the maximum fillable contracts for an order')
     .option('--order-index <n>', 'index into the live orders array (legacy)')
-    .option('--underlying <asset>', 'ETH or BTC')
+    .option('--underlying <asset>', 'underlying asset, e.g. ETH, BTC, SOL, BNB')
     .option('--type <type>', TYPE_HELP)
     .option('--strike <usd>', 'single strike in USD (PUT or CALL)')
     .option('--strikes <csv>', 'comma-separated strikes in USD (spread: strike,cap; RANGER: 4 values)')
@@ -1054,7 +1054,7 @@ function registerWrites(grp: Command): void {
     .command('fill')
     .description('Fill an order (preview → allowance check → confirm → send)')
     .option('--order-index <n>', 'index into the live orders array (legacy — prefer the selector flags below)')
-    .option('--underlying <asset>', 'ETH or BTC (use with --type/--strike/--expiry instead of --order-index)')
+    .option('--underlying <asset>', 'underlying asset, e.g. ETH, BTC, SOL, BNB (use with --type/--strike/--expiry instead of --order-index)')
     .option('--type <type>', TYPE_HELP)
     .option('--strike <usd>', 'single strike in USD (PUT or CALL)')
     .option('--strikes <csv>', 'comma-separated strikes in USD (spread: strike,cap; RANGER: 4 values)')

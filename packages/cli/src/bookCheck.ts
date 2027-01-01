@@ -307,7 +307,8 @@ export function computeCheckResult(
         // `book preview` filters to asks, so its command form is meaningless
         // for a sell-side match — emit the manual action instead.
         nextStep: ctx.cliExecutable
-          ? `${previewBase} --strikes ${strikesCsv(info.strikesUsd)} ` +
+          ? // The structure's own product: --type CALL or PUT takes one strike only.
+            `odette preview --underlying ${params.underlying} --type ${order.product} --strikes ${strikesCsv(info.strikesUsd)} ` +
             `--expiry ${expiry} --collateral <amount>`
           : dappStep,
         nextStepIsCommand: ctx.cliExecutable,

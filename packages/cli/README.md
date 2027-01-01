@@ -114,7 +114,7 @@ odette preview --underlying BTC --type RANGER --strikes 78500,79000,80000,80500 
 **Buying a spread.** A call spread pays from its strike up to its cap, where the payout is the
 width per contract (the app says "Above 2,400 from 2,300"). A put spread pays from its strike
 down to its cap. Pass both strikes, strike first, then the cap, with `--type CALL_SPREAD` or
-`--type PUT_SPREAD`. Spreads trade on BTC and ETH only.
+`--type PUT_SPREAD`. Spreads trade on BTC, ETH, SOL and BNB only.
 
 ```sh
 odette orders --underlying ETH --type CALL_SPREAD

@@ -1,6 +1,6 @@
 {
   "name": "@odette-fi/sdk",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Odette SDK. Read the Odette order book and buy Odette options on Base with your own signer.",
   "type": "module",
   "main": "./dist/index.cjs",

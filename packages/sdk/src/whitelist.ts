@@ -39,8 +39,8 @@ export const MARKETS: Readonly<Record<string, string>> = {
   DOGE: '0x8422f3d3CAFf15Ca682939310d6A5e619AE08e57',
 };
 
-/** Spreads trade on BTC and ETH only (config.js:281). */
-export const SPREAD_MARKETS: readonly string[] = ['BTC', 'ETH'];
+/** Spreads trade on BTC, ETH, SOL and BNB only (isSpreadOrder, config.js:281). */
+export const SPREAD_MARKETS: readonly string[] = ['BTC', 'ETH', 'SOL', 'BNB'];
 
 /**
  * Markets that trade on some UTC weekdays only (CANONICAL_ASSETS `availability`,

@@ -23,7 +23,7 @@ import type { TransactionReceipt, ContractTransactionResponse } from 'ethers';
 import type { OdetteClient } from '../client.js';
 import { OPTION_BOOK_ABI } from '../abi/optionBook.js';
 import { ERC20_ABI } from '../abi/erc20.js';
-import { BASE_CHAIN_ID, KNOWN_OPTION_BOOKS, ODETTE_REFERRER, USDC } from '../chain.js';
+import { BASE_CHAIN_ID, KNOWN_OPTION_BOOKS, ODETTE_REFERRER, PRICE_DECIMALS, USDC } from '../chain.js';
 import { createError, mapContractError } from '../errors.js';
 import { isThenable } from '../logger.js';
 import {
@@ -271,12 +271,25 @@ export class OptionBookModule {
    *
    * @throws {OdetteError} INVALID_PARAMS when the amount does not reach the 0.50 USDC minimum
    * @throws {OdetteError} INVALID_PARAMS when the smallest valid size costs more than the amount + 0.01 USDC
+   * @throws {OdetteError} INVALID_ORDER when the order costs as much as, or more than, it can ever pay
    */
   previewFillOrder(input: OdetteOrder, usdcAmount?: bigint): FillPreview {
     if (!input.rawApiData) {
       throw createError('INVALID_ORDER', 'Order is missing rawApiData required for contract call');
     }
     const order = this.listed(input);
+
+    // At this price the buyer cannot profit, whatever the market does: a wrong
+    // quote, or a tampered feed. 1e8 raw contracts give the payout of one
+    // contract in the price's 8 decimals.
+    const mostPaid = maxPayoutForContracts(order, 10n ** BigInt(PRICE_DECIMALS));
+    if (order.order.price >= mostPaid) {
+      throw createError(
+        'INVALID_ORDER',
+        `This order costs ${fromBigInt(order.order.price, PRICE_DECIMALS)} USD per contract and pays at most ${fromBigInt(mostPaid, PRICE_DECIMALS)} USD. ` +
+          'It cannot make a profit. Pick another order.'
+      );
+    }
 
     const max = maxContracts(order);
     const min = minContracts(order);

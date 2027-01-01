@@ -1,0 +1,248 @@
+{
+  "_fixture": "Every SOL and BNB spread in the live feed at 2026-12-30T14:24:15.000Z (290 orders). Signatures are placeholders; nonce and greeks removed.",
+  "now": 1798640655,
+  "data": {
+    "orders": [
+      {
+        "order": {
+          "maker": "0xEcda1D002FBC55F2Fd3386bB4B9B95F859f3C39E",
+          "orderExpiryTimestamp": 1798640723,
+          "collateral": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "isCall": true,
+          "priceFeed": "0x4b7836916781CAAfbb7Bd1E5FDd20ED544B453b1",
+          "implementation": "0xfaeD63f7040E65b79cF0Ae29706fDc423eE249A9",
+          "isLong": false,
+          "maxCollateralUsable": "5000000000",
+          "strikes": [
+            45000000000,
+            46000000000
+          ],
+          "expiry": 1798704000,
+          "price": "859860003",
+          "extraOptionData": "0x",
+          "type": "binaries",
+          "name": "BNB 460 Up 1D"
+        },
+        "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+        "chainId": 8453,
+        "optionBookAddress": "0x1bDff855d6811728acaDC00989e79143a2bdfDed"
+      },
+      {
+        "order": {
+          "maker": "0xEcda1D002FBC55F2Fd3386bB4B9B95F859f3C39E",
+          "orderExpiryTimestamp": 1798640723,
+          "collateral": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "isCall": false,
+          "priceFeed": "0x4b7836916781CAAfbb7Bd1E5FDd20ED544B453b1",
+          "implementation": "0x02Fe0d9635e0139DBB3768a5d5Db404Fd84d9134",
+          "isLong": false,
+          "maxCollateralUsable": "5000000000",
+          "strikes": [
+            46500000000,
+            46000000000
+          ],
+          "expiry": 1798704000,
+          "price": "339355836",
+          "extraOptionData": "0x",
+          "type": "binaries",
+          "name": "BNB 460 Down 1D"
+        },
+        "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+        "chainId": 8453,
+        "optionBookAddress": "0x1bDff855d6811728acaDC00989e79143a2bdfDed"
+      },
+      {
+        "order": {
+          "maker": "0xEcda1D002FBC55F2Fd3386bB4B9B95F859f3C39E",
+          "orderExpiryTimestamp": 1798640723,
+          "collateral": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "isCall": true,
+          "priceFeed": "0x4b7836916781CAAfbb7Bd1E5FDd20ED544B453b1",
+          "implementation": "0xfaeD63f7040E65b79cF0Ae29706fDc423eE249A9",
+          "isLong": false,
+          "maxCollateralUsable": "5000000000",
+          "strikes": [
+            45000000000,
+            46000000000
+          ],
+          "expiry": 1798790400,
+          "price": "776280448",
+          "extraOptionData": "0x",
+          "type": "binaries",
+          "name": "BNB 460 Up 2D"
+        },
+        "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+        "chainId": 8453,
+        "optionBookAddress": "0x1bDff855d6811728acaDC00989e79143a2bdfDed"
+      },
+      {
+        "order": {
+          "maker": "0xEcda1D002FBC55F2Fd3386bB4B9B95F859f3C39E",
+          "orderExpiryTimestamp": 1798640723,
+          "collateral": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "isCall": false,
+          "priceFeed": "0x4b7836916781CAAfbb7Bd1E5FDd20ED544B453b1",
+          "implementation": "0x02Fe0d9635e0139DBB3768a5d5Db404Fd84d9134",
+          "isLong": false,
+          "maxCollateralUsable": "5000000000",
+          "strikes": [
+            47000000000,
+            46000000000
+          ],
+          "expiry": 1798790400,
+          "price": "683594516",
+          "extraOptionData": "0x",
+          "type": "binaries",
+          "name": "BNB 460 Down 2D"
+        },
+        "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+        "chainId": 8453,
+        "optionBookAddress": "0x1bDff855d6811728acaDC00989e79143a2bdfDed"
+      },
+      {
+        "order": {
+          "maker": "0xEcda1D002FBC55F2Fd3386bB4B9B95F859f3C39E",
+          "orderExpiryTimestamp": 1798640723,
+          "collateral": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "isCall": true,
+          "priceFeed": "0x4b7836916781CAAfbb7Bd1E5FDd20ED544B453b1",
+          "implementation": "0xfaeD63f7040E65b79cF0Ae29706fDc423eE249A9",
+          "isLong": false,
+          "maxCollateralUsable": "5000000000",
+          "strikes": [
+            45000000000,
+            46000000000
+          ],
+          "expiry": 1798876800,
+          "price": "613249985",
+          "extraOptionData": "0x",
+          "type": "binaries",
+          "name": "BNB 460 Up 3D"
+        },
+        "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+        "chainId": 8453,
+        "optionBookAddress": "0x1bDff855d6811728acaDC00989e79143a2bdfDed"
+      },
+      {
+        "order": {
+          "maker": "0xEcda1D002FBC55F2Fd3386bB4B9B95F859f3C39E",
+          "orderExpiryTimestamp": 1798640723,
+          "collateral": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "isCall": false,
+          "priceFeed": "0x4b7836916781CAAfbb7Bd1E5FDd20ED544B453b1",
+          "implementation": "0x02Fe0d9635e0139DBB3768a5d5Db404Fd84d9134",
+          "isLong": false,
+          "maxCollateralUsable": "5000000000",
+          "strikes": [
+            46500000000,
+            46000000000
+          ],
+          "expiry": 1798876800,
+          "price": "310216471",
+          "extraOptionData": "0x",
+          "type": "binaries",
+          "name": "BNB 460 Down 3D"
+        },
+        "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+        "chainId": 8453,
+        "optionBookAddress": "0x1bDff855d6811728acaDC00989e79143a2bdfDed"
+      },
+      {
+        "order": {
+          "maker": "0xEcda1D002FBC55F2Fd3386bB4B9B95F859f3C39E",
+          "orderExpiryTimestamp": 1798640723,
+          "collateral": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "isCall": true,
+          "priceFeed": "0x975043adBb80fc32276CbF9Bbcfd4A601a12462D",
+          "implementation": "0xfaeD63f7040E65b79cF0Ae29706fDc423eE249A9",
+          "isLong": false,
+          "maxCollateralUsable": "5000000000",
+          "strikes": [
+            6000000000,
+            6100000000
+          ],
+          "expiry": 1798704000,
+          "price": "69602294",
+          "extraOptionData": "0x",
+          "type": "binaries",
+          "name": "SOL 61 Up 1D"
+        },
+        "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+        "chainId": 8453,
+        "optionBookAddress": "0x1bDff855d6811728acaDC00989e79143a2bdfDed"
+      },
+      {
+        "order": {
+          "maker": "0xEcda1D002FBC55F2Fd3386bB4B9B95F859f3C39E",
+          "orderExpiryTimestamp": 1798640723,
+          "collateral": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "isCall": false,
+          "priceFeed": "0x975043adBb80fc32276CbF9Bbcfd4A601a12462D",
+          "implementation": "0x02Fe0d9635e0139DBB3768a5d5Db404Fd84d9134",
+          "isLong": false,
+          "maxCollateralUsable": "5000000000",
+          "strikes": [
+            6200000000,
+            6100000000
+          ],
+          "expiry": 1798704000,
+          "price": "79509908",
+          "extraOptionData": "0x",
+          "type": "binaries",
+          "name": "SOL 61 Down 1D"
+        },
+        "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+        "chainId": 8453,
+        "optionBookAddress": "0x1bDff855d6811728acaDC00989e79143a2bdfDed"
+      },
+      {
+        "order": {
+          "maker": "0xEcda1D002FBC55F2Fd3386bB4B9B95F859f3C39E",
+          "orderExpiryTimestamp": 1798640723,
+          "collateral": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "isCall": true,
+          "priceFeed": "0x975043adBb80fc32276CbF9Bbcfd4A601a12462D",
+          "implementation": "0xfaeD63f7040E65b79cF0Ae29706fDc423eE249A9",
+          "isLong": false,
+          "maxCollateralUsable": "5000000000",
+          "strikes": [
+            6000000000,
+            6100000000
+          ],
+          "expiry": 1798790400,
+          "price": "67094921",
+          "extraOptionData": "0x",
+          "type": "binaries",
+          "name": "SOL 61 Up 2D"
+        },
+        "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+        "chainId": 8453,
+        "optionBookAddress": "0x1bDff855d6811728acaDC00989e79143a2bdfDed"
+      },
+      {
+        "order": {
+          "maker": "0xEcda1D002FBC55F2Fd3386bB4B9B95F859f3C39E",
+          "orderExpiryTimestamp": 1798640723,
+          "collateral": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "isCall": false,
+          "priceFeed": "0x975043adBb80fc32276CbF9Bbcfd4A601a12462D",
+          "implementation": "0x02Fe0d9635e0139DBB3768a5d5Db404Fd84d9134",
+          "isLong": false,
+          "maxCollateralUsable": "5000000000",
+          "strikes": [
+            6200000000,
+            6100000000
+          ],
+          "expiry": 1798790400,
+          "price": "71647207",
+          "extraOptionData": "0x",
+          "type": "binaries",
+          "name": "SOL 61 Down 2D"
+        },
+        "signature": "0x1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+        "chainId": 8453,
+        "optionBookAddress": "0x1bDff855d6811728acaDC00989e79143a2bdfDed"
+      }
+    ]
+  }
+}

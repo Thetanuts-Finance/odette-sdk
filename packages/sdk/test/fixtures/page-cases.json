@@ -1,5 +1,5 @@
 {
-  "_fixture": "Entries from the live feed at 2026-11-06T03:32:22.837420+00:00 (397 orders). Judge at now = 1793935942. Each _page verdict comes from the Odette web app's own functions (thetaverse origin/dev odette/config.js, run in a node vm). Signatures are placeholders; nonce and greeks removed.",
+  "_fixture": "Entries from the live feed at 2026-11-06T03:32:22.837420+00:00 (397 orders). Judge at now = 1793935942. Each _page verdict comes from the Odette web app's own functions (thetaverse origin/dev odette/config.js, run in a node vm). Signatures are placeholders; nonce and greeks removed. The _page verdicts were run again on 2026-12-30 with the config.js that allows SOL and BNB spreads (isSpreadOrder); only spread-on-BNB and spread-on-SOL changed. pageShownCount and pageReasons describe the full 397-order feed under the earlier BTC/ETH rule.",
   "now": 1793935942,
   "chips": [
     "ETH",
@@ -524,8 +524,8 @@
         "optionBookAddress": "0x1bDff855d6811728acaDC00989e79143a2bdfDed",
         "_case": "spread-on-BNB",
         "_page": {
-          "shown": false,
-          "why": "not-a-listed-product",
+          "shown": true,
+          "why": "shown",
           "asset": "BNB"
         }
       },
@@ -554,8 +554,8 @@
         "optionBookAddress": "0x1bDff855d6811728acaDC00989e79143a2bdfDed",
         "_case": "spread-on-SOL",
         "_page": {
-          "shown": false,
-          "why": "not-a-listed-product",
+          "shown": true,
+          "why": "shown",
           "asset": "SOL"
         }
       },

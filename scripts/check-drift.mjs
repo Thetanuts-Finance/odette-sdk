@@ -8,12 +8,15 @@
 //      must equal our copies byte for byte (after our 4-line header). The Base
 //      OptionBook and USDC addresses in src/chains/index.ts must equal ours.
 //   2. Odette production (https://odette.fi): config.js constants (OptionBook,
-//      referrer, minimum premium, implementations, markets, market days) and
+//      referrer, minimum premium, implementations, markets, market days, spread
+//      markets) and
 //      the fillOrder / OrderFilled selectors in abis.js must equal ours.
 //   3. Base: the OptionBook and each enabled implementation have bytecode.
 //
 // Remote files are parsed as text. Nothing fetched is executed.
 // A source that cannot be read is a FAILURE, never a pass.
+// One known spread market difference is a WARN until a date: see
+// spread-market-drift.mjs.
 //
 // Usage: npm run drift
 // Env: ODETTE_RPC_URL (default https://mainnet.base.org)
@@ -31,8 +34,10 @@ import {
   IMPLEMENTATIONS,
   MARKETS,
   MARKET_DAYS,
+  SPREAD_MARKETS,
   MIN_PREMIUM_USDC,
 } from '@odette-fi/sdk';
+import { compareSpreadMarkets } from './spread-market-drift.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const UPSTREAM = `https://raw.githubusercontent.com/Thetanuts-Finance/thetanuts-sdk/${process.env.DRIFT_UPSTREAM_REF ?? 'main'}`;
@@ -40,8 +45,8 @@ const ODETTE = process.env.DRIFT_ODETTE_URL ?? 'https://odette.fi';
 const RPC = process.env.ODETTE_RPC_URL ?? 'https://mainnet.base.org';
 
 const rows = [];
-function record(source, item, ok, detail) {
-  rows.push({ source, item, ok, detail });
+function record(source, item, ok, detail, warn = false) {
+  rows.push({ source, item, ok, detail, warn });
 }
 const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
 
@@ -88,6 +93,7 @@ async function checkOdette() {
   let cfg;
   try {
     cfg = await get(`${ODETTE}/config.js`);
+    if (cfg.trim() === '') throw new Error('empty body');
   } catch (e) {
     record('odette.fi', 'config.js', false, `unreadable: ${e.message}`);
     cfg = null;
@@ -104,10 +110,9 @@ async function checkOdette() {
       const theirs = constant(cfg, name);
       record('odette.fi', name, same(theirs, ours), `${theirs ?? 'not found'} vs ${ours}`);
     }
-    // Spreads are hidden in the SDK; still flag a changed address.
     for (const [name, ours] of [['CALL_SPREAD_IMPLEMENTATION', IMPLEMENTATIONS.CALL_SPREAD], ['PUT_SPREAD_IMPLEMENTATION', IMPLEMENTATIONS.PUT_SPREAD]]) {
       const theirs = constant(cfg, name);
-      record('odette.fi', name, theirs === undefined || same(theirs, ours), theirs === undefined ? 'not in production (hidden here too)' : `${theirs} vs ${ours}`);
+      record('odette.fi', name, same(theirs, ours), `${theirs ?? 'not found'} vs ${ours}`);
     }
     const minUsd = Number(constant(cfg, 'MIN_PREMIUM_USD'));
     record('odette.fi', 'MIN_PREMIUM_USD', minUsd * 1e6 === Number(MIN_PREMIUM_USDC), `${minUsd} USD vs ${Number(MIN_PREMIUM_USDC) / 1e6} USDC`);
@@ -132,6 +137,11 @@ async function checkOdette() {
       const o = [...(MARKET_DAYS[s] ?? [])].sort().join(',');
       record('odette.fi', `market days ${s}`, t === o, `[${t}] vs [${o}]`);
     }
+
+    // publish.yml runs this check, so npm cannot offer a spread market that
+    // production does not show, except for the dated warning in that file.
+    const spreads = compareSpreadMarkets(cfg, SPREAD_MARKETS);
+    record('odette.fi', 'spread markets', spreads.verdict !== 'fail', spreads.detail, spreads.verdict === 'warn');
   }
 
   try {
@@ -157,7 +167,7 @@ async function checkOdette() {
 // ----------------------------------------------------------------- chain
 async function checkChain() {
   const provider = new JsonRpcProvider(RPC, 8453, { staticNetwork: true });
-  const targets = [['OptionBook r12', OPTION_BOOK_R12], ...['PUT', 'LINEAR_CALL', 'RANGER'].map((k) => [k, IMPLEMENTATIONS[k]])];
+  const targets = [['OptionBook r12', OPTION_BOOK_R12], ...Object.keys(IMPLEMENTATIONS).map((k) => [k, IMPLEMENTATIONS[k]])];
   for (const [label, address] of targets) {
     try {
       const code = await provider.getCode(getAddress(address));
@@ -174,10 +184,12 @@ await checkChain();
 
 const width = Math.max(...rows.map((r) => r.item.length));
 for (const r of rows) {
-  console.log(`${r.ok ? 'ok  ' : 'FAIL'}  ${r.source.padEnd(13)} ${r.item.padEnd(width)}  ${r.detail}`);
+  console.log(`${r.warn ? 'WARN' : r.ok ? 'ok  ' : 'FAIL'}  ${r.source.padEnd(13)} ${r.item.padEnd(width)}  ${r.detail}`);
 }
 const failed = rows.filter((r) => !r.ok);
-console.log(`\n${rows.length - failed.length}/${rows.length} match`);
+const warned = rows.filter((r) => r.warn);
+console.log(`\n${rows.length - failed.length - warned.length}/${rows.length} match`);
+for (const r of warned) console.log(`::warning::${r.source} ${r.item}: ${r.detail}`);
 if (failed.length > 0) {
   console.log('Drift found. Review each FAIL: update the copy, or record why it differs.');
   process.exit(1);
