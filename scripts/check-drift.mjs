@@ -15,6 +15,8 @@
 //
 // Remote files are parsed as text. Nothing fetched is executed.
 // A source that cannot be read is a FAILURE, never a pass.
+// One known spread market difference is a WARN until a date: see
+// spread-market-drift.mjs.
 //
 // Usage: npm run drift
 // Env: ODETTE_RPC_URL (default https://mainnet.base.org)
@@ -35,6 +37,7 @@ import {
   SPREAD_MARKETS,
   MIN_PREMIUM_USDC,
 } from '@odette-fi/sdk';
+import { compareSpreadMarkets } from './spread-market-drift.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const UPSTREAM = `https://raw.githubusercontent.com/Thetanuts-Finance/thetanuts-sdk/${process.env.DRIFT_UPSTREAM_REF ?? 'main'}`;
@@ -42,8 +45,8 @@ const ODETTE = process.env.DRIFT_ODETTE_URL ?? 'https://odette.fi';
 const RPC = process.env.ODETTE_RPC_URL ?? 'https://mainnet.base.org';
 
 const rows = [];
-function record(source, item, ok, detail) {
-  rows.push({ source, item, ok, detail });
+function record(source, item, ok, detail, warn = false) {
+  rows.push({ source, item, ok, detail, warn });
 }
 const same = (a, b) => typeof a === 'string' && typeof b === 'string' && a.toLowerCase() === b.toLowerCase();
 
@@ -135,21 +138,10 @@ async function checkOdette() {
       record('odette.fi', `market days ${s}`, t === o, `[${t}] vs [${o}]`);
     }
 
-    // isSpreadOrder's market list. publish.yml runs this check, so npm cannot
-    // offer a spread market that production does not show yet. Comments are
-    // dropped from the whole file first. There must be one isSpreadOrder, never
-    // reassigned, whose only market test is one plain list. Any other shape is a
-    // FAIL, so a person looks at it.
-    const code = cfg.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-    const oneRule = (code.match(/function\s+isSpreadOrder\b/g) ?? []).length === 1 && !/\bisSpreadOrder\s*=(?!=)/.test(code);
-    const at = code.indexOf('function isSpreadOrder(');
-    const body = oneRule && at >= 0 ? code.slice(at, code.indexOf('\n}', at)) : '';
-    const oneTest = (body.match(/getUnderlyingAsset/g) ?? []).length === 1;
-    const rule = /if\s*\(\s*!\s*\[([^\]]*)\]\s*\.includes\(\s*CONFIG\.getUnderlyingAsset\(\s*order\.priceFeed\s*\)\s*\)\s*\)\s*return false;/;
-    const list = oneTest ? rule.exec(body)?.[1] : undefined;
-    const theirSpreads = [...(list ?? '').matchAll(/['"]([^'"]+)['"]/g)].map((m) => m[1]).sort().join(',');
-    const ourSpreads = [...SPREAD_MARKETS].sort().join(',');
-    record('odette.fi', 'spread markets', theirSpreads === ourSpreads, `[${list === undefined ? 'not found' : theirSpreads}] vs [${ourSpreads}]`);
+    // publish.yml runs this check, so npm cannot offer a spread market that
+    // production does not show, except for the dated warning in that file.
+    const spreads = compareSpreadMarkets(cfg, SPREAD_MARKETS);
+    record('odette.fi', 'spread markets', spreads.verdict !== 'fail', spreads.detail, spreads.verdict === 'warn');
   }
 
   try {
@@ -192,10 +184,12 @@ await checkChain();
 
 const width = Math.max(...rows.map((r) => r.item.length));
 for (const r of rows) {
-  console.log(`${r.ok ? 'ok  ' : 'FAIL'}  ${r.source.padEnd(13)} ${r.item.padEnd(width)}  ${r.detail}`);
+  console.log(`${r.warn ? 'WARN' : r.ok ? 'ok  ' : 'FAIL'}  ${r.source.padEnd(13)} ${r.item.padEnd(width)}  ${r.detail}`);
 }
 const failed = rows.filter((r) => !r.ok);
-console.log(`\n${rows.length - failed.length}/${rows.length} match`);
+const warned = rows.filter((r) => r.warn);
+console.log(`\n${rows.length - failed.length - warned.length}/${rows.length} match`);
+for (const r of warned) console.log(`::warning::${r.source} ${r.item}: ${r.detail}`);
 if (failed.length > 0) {
   console.log('Drift found. Review each FAIL: update the copy, or record why it differs.');
   process.exit(1);

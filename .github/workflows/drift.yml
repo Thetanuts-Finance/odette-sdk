@@ -1,7 +1,8 @@
 # Copyright (c) 2026 Thetanuts Finance. MIT License.
 # Weekly drift check: our copies vs thetanuts-sdk (GitHub main), Odette
 # production (odette.fi), and Base bytecode. Fails on any mismatch or on a
-# source that cannot be read. Read-only.
+# source that cannot be read, except the dated warning in
+# scripts/spread-market-drift.mjs. Read-only.
 name: Drift
 
 on:
